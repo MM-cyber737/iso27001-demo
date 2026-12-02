@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AzTech MMC — ISO/IEC 27001 Demo</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #16213e;
+    --panel-2: #1b2850;
+    --text: #e8ecf8;
+    --muted: #9aa5c7;
+    --accent: #5b8cff;
+    --danger: #ff5c7a;
+    --warn: #ffb020;
+    --ok: #3ddc97;
+    --border: #2a3566;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    padding: 28px 24px 8px;
+    text-align: center;
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+  header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px auto 0;
+  }
+  .tab-btn {
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .tab-btn.active.weak { background: var(--danger); border-color: var(--danger); color: #1a0a10; }
+  .tab-btn.active.strong { background: var(--ok); border-color: var(--ok); color: #06241a; }
+
+  .container {
+    max-width: 920px;
+    margin: 24px auto 60px;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 760px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .card h2 {
+    margin-top: 0;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .badge.weak { background: rgba(255,92,122,0.15); color: var(--danger); }
+  .badge.strong { background: rgba(61,220,151,0.15); color: var(--ok); }
+
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+  button.action {
+    margin-top: 16px;
+    width: 100%;
+    padding: 11px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+  .action.weak-btn { background: var(--danger); color: #1a0a10; }
+  .action.strong-btn { background: var(--ok); color: #06241a; }
+
+  .result {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    display: none;
+  }
+  .result.show { display: block; }
+  .result.ok { background: rgba(61,220,151,0.12); color: var(--ok); }
+  .result.err { background: rgba(255,92,122,0.12); color: var(--danger); }
+  .result.warn { background: rgba(255,176,32,0.12); color: var(--warn); }
+
+  .hints { margin-top: 14px; font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+  .hints code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
+
+  .logs-panel {
+    grid-column: 1 / -1;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .logs-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .logs-head h2 { margin: 0; font-size: 1.05rem; }
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.82rem;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; }
+  .lvl { padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+  .lvl.info { background: rgba(91,140,255,0.15); color: var(--accent); }
+  .lvl.warning { background: rgba(255,176,32,0.15); color: var(--warn); }
+  .lvl.critical { background: rgba(255,92,122,0.18); color: var(--danger); }
+  .empty-row td { color: var(--muted); text-align: center; padding: 18px; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 10px 20px 40px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AzTech MMC — Daxili Admin Paneli</h1>
+  <p>ISO/IEC 27001 praktiki nümunəsi: Əvvəl (zəif) / Sonra (güclü) müqayisəsi</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active weak" id="tabWeakBtn" onclick="setMode('weak')">🔓 Əvvəl — Zəif versiya</button>
+  <button class="tab-btn strong" id="tabStrongBtn" onclick="setMode('strong')">🔒 Sonra — Güclü versiya</button>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2>Giriş formu <span class="badge" id="modeBadge">ZƏİF</span></h2>
+    <form id="loginForm" onsubmit="return doLogin(event)">
+      <label>İstifadəçi adı</label>
+      <input type="text" id="username" autocomplete="off" placeholder="admin" />
+      <label>Parol</label>
+      <input type="password" id="password" autocomplete="off" placeholder="••••••••" />
+      <button type="submit" class="action" id="submitBtn">Daxil ol</button>
+    </form>
+    <div class="result" id="resultBox"></div>
+  </div>
+
+  <div class="card">
+    <h2>Bu versiyada nə var?</h2>
+    <div id="infoWeak">
+      <div class="hints">
+        <b>Zəiflik (qəsdən qoyulub):</b><br/>
+        • Cəhd limiti yoxdur — sonsuz brute-force mümkündür<br/>
+        • Parol açıq mətnlə müqayisə olunur<br/>
+        • Cookie-də <code>Secure</code> / <code>HttpOnly</code> yoxdur<br/><br/>
+        <b>ISO 27001 bəndi:</b> A.5.17, A.8.5, A.8.24<br/><br/>
+        <b>Test üçün:</b> düzgün giriş <code>admin</code> / <code>admin123</code>.
+        Burp Suite Intruder ilə sonsuz cəhd edə bilərsiniz — bloklanma olmayacaq.
+      </div>
+    </div>
+    <div id="infoStrong" style="display:none">
+      <div class="hints">
+        <b>Tətbiq olunan nəzarətlər:</b><br/>
+        • 2 dəqiqə ərzində 5 cəhddən sonra IP bloklanır (429)<br/>
+        • Parol bcrypt hash ilə yoxlanılır<br/>
+        • Cookie: <code>Secure; HttpOnly; SameSite=Strict</code><br/><br/>
+        <b>ISO 27001 bəndi:</b> A.5.17, A.8.5, A.8.24, A.8.15<br/><br/>
+        <b>Test üçün:</b> eyni Intruder hücumunu təkrarlayın — bu dəfə 429 cavabı və bloklanma görəcəksiniz.
+      </div>
+    </div>
+  </div>
+
+  <div class="logs-panel">
+    <div class="logs-head">
+      <h2>📋 Canlı loglar — <span id="logsModeLabel">Zəif versiya</span></h2>
+      <button class="reset-btn" onclick="resetDemo()">Demo-nu sıfırla</button>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Vaxt</th><th>IP</th><th>Hadisə</th><th>Səviyyə</th></tr>
+      </thead>
+      <tbody id="logsBody">
+        <tr class="empty-row"><td colspan="4">Hələ qeyd yoxdur...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<footer>AzTech MMC — ISO/IEC 27001 Information Security Management System (demo məqsədli, real şirkət deyil)</footer>
+
+<script>
+let mode = "weak";
+
+function setMode(m) {
+  mode = m;
+  document.getElementById("tabWeakBtn").classList.toggle("active", m === "weak");
+  document.getElementById("tabStrongBtn").classList.toggle("active", m === "strong");
+  document.getElementById("modeBadge").textContent = m === "weak" ? "ZƏİF" : "GÜCLÜ";
+  document.getElementById("modeBadge").className = "badge " + m;
+  document.getElementById("submitBtn").className = "action " + (m === "weak" ? "weak-btn" : "strong-btn");
+  document.getElementById("infoWeak").style.display = m === "weak" ? "block" : "none";
+  document.getElementById("infoStrong").style.display = m === "strong" ? "block" : "none";
+  document.getElementById("logsModeLabel").textContent = m === "weak" ? "Zəif versiya" : "Güclü versiya";
+  document.getElementById("resultBox").className = "result";
+  refreshLogs();
+}
+
+async function doLogin(e) {
+  e.preventDefault();
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+  const box = document.getElementById("resultBox");
+  box.className = "result show";
+  box.textContent = "Göndərilir...";
+
+  try {
+    const res = await fetch(`/.netlify/functions/login-${mode}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
+    const data = await res.json();
+    if (res.status === 429) {
+      box.className = "result show warn";
+    } else if (data.ok) {
+      box.className = "result show ok";
+    } else {
+      box.className = "result show err";
+    }
+    box.textContent = data.message || "Naməlum cavab";
+  } catch (err) {
+    box.className = "result show err";
+    box.textContent = "Şəbəkə xətası: " + err.message;
+  }
+  refreshLogs();
+  return false;
+}
+
+async function refreshLogs() {
+  try {
+    const res = await fetch(`/.netlify/functions/get-logs?version=${mode}`);
+    const data = await res.json();
+    const body = document.getElementById("logsBody");
+    if (!data.logs || data.logs.length === 0) {
+      body.innerHTML = '<tr class="empty-row"><td colspan="4">Hələ qeyd yoxdur...</td></tr>';
+      return;
+    }
+    body.innerHTML = data.logs.map(l => `
+      <tr>
+        <td>${new Date(l.time).toLocaleTimeString('az-AZ')}</td>
+        <td>${l.ip}</td>
+        <td>${l.event}</td>
+        <td><span class="lvl ${l.level}">${l.level}</span></td>
+      </tr>
+    `).join("");
+  } catch (err) {
+    // sakitce yoxsay
+  }
+}
+
+async function resetDemo() {
+  await fetch(`/.netlify/functions/reset`, { method: "POST" });
+  refreshLogs();
+}
+
+setInterval(refreshLogs, 3000);
+refreshLogs();
+</script>
+
+</body>
+</html>
